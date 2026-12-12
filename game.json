@@ -1,32 +1,44 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 AI",
-  "description": "Watch a computer AI play 2048 on its own: pick its strategy, speed and an evil tile mode, then track its best tiles. Free in your browser.",
-  "about": "2048 AI turns the famous number puzzle into something you watch instead of play. A computer player slides and merges the tiles by itself, game after game, and you choose how it thinks. The Smart AI looks three moves ahead and scores every board, while the Algorithm, Priority and Random modes follow simple fixed rules, so you can see how much a real strategy matters.\n\nYou can run the AI slowly to follow every decision, fast, or at full speed to rack up games quickly. Switch the tile generator to Evil and new tiles are placed where they get in the way the most. After each game over, a new one starts automatically and the panel records the highest tile reached every time.\n\nIt is a relaxing idle toy and a fun way to learn 2048 tactics from a machine.",
-  "howToPlay": "The AI plays 2048 by itself: tiles with the same number merge when they slide together, and the game ends when no move is left. Use the panels next to the board to choose the AI mode, the speed and how new tiles appear, at any time. Pause stops the AI and New game starts over. After each game over the next game starts automatically after five seconds, and the panel records the highest tile reached in every game.",
+  "description": "Slide and merge tiles to reach 2048, ask a built-in AI for the best move or watch it play on its own. Free in your browser.",
+  "about": "2048 AI is the classic sliding number puzzle with a computer brain built in. Swipe or use the arrow keys to push every tile on the 4×4 board in one direction: two tiles with the same number merge into one with their sum, and a new 2 or 4 appears after each move. Reach the 2048 tile to win, then keep going for 4096 and beyond.\n\nStuck? Press Hint and the AI looks several moves ahead, weighs every possible new tile and marks the side of the board it would slide toward. Turn on Auto-play to let it take over at Slow, Normal or Fast speed, and make any move yourself to grab the controls back whenever you like.\n\nIn Watch the AI mode the computer plays a whole game by itself, so you can see how it keeps its biggest tiles together and how far it gets. Your best score and the AI's best score are saved separately in your browser.",
+  "howToPlay": "Move all the tiles up, down, left or right. Two tiles with the same number that touch while sliding merge into one, and their sum is added to your score. After each move a new 2 or 4 appears. Make a 2048 tile to win; the game ends when the board is full and nothing can merge. Hint shows the move the AI suggests, and Auto-play lets the AI play until you move again.",
   "controls": [
     {
-      "input": "Click / Tap",
-      "action": "Choose AI mode, speed and new tile generator"
+      "input": "Arrow keys / W A S D",
+      "action": "Slide the tiles"
     },
     {
-      "input": "Pause button / Space / P",
-      "action": "Pause or resume the AI"
+      "input": "Swipe",
+      "action": "Slide the tiles on touch screens"
     },
     {
-      "input": "New game button / N",
-      "action": "Start a new game right away"
+      "input": "Hint button / H",
+      "action": "Show the move the AI suggests"
     },
     {
-      "input": "Start now",
-      "action": "Skip the wait after a game over"
+      "input": "Auto-play button / Space",
+      "action": "Let the AI play, or stop it"
+    },
+    {
+      "input": "Speed buttons / 1 2 3",
+      "action": "Auto-play speed: Slow, Normal, Fast"
+    },
+    {
+      "input": "P / Esc",
+      "action": "Pause or resume"
+    },
+    {
+      "input": "N",
+      "action": "Start a new game"
     }
   ],
   "tips": [
-    "Use Slow speed to see how the Smart AI keeps its biggest tile in a corner.",
-    "Compare Smart with Random at Full speed to see how much strategy raises the highest tile.",
-    "Turn on the Evil tile generator to watch the AI cope with tiles placed to block it.",
-    "Leave it running for a while and check Highest numbers to see how often each tile is reached."
+    "Pick a corner for your biggest tile and try to keep it there.",
+    "Keep one row full and ordered so large tiles line up for merges.",
+    "Use Hint when the board gets crowded: the AI checks every new tile that could appear.",
+    "Watch the AI at Slow speed to learn how it keeps empty space and builds chains."
   ],
   "faq": [
     {
@@ -34,16 +46,20 @@
       "answer": "Yes. It is completely free and runs in your browser with no download or account."
     },
     {
+      "question": "How does the AI choose its moves?",
+      "answer": "It tries each move, then every place a new 2 or 4 could appear, a few moves deep. It scores the boards it finds by empty cells, tiles that can merge and how well the rows and columns are ordered, and picks the move with the best expected result."
+    },
+    {
+      "question": "Can I play myself after turning on Auto-play?",
+      "answer": "Yes. Make any move with a key or a swipe and the AI stops right away, so you continue from the same board."
+    },
+    {
       "question": "Does it work on phones and tablets?",
-      "answer": "Yes. The board and the settings fit on a phone or tablet screen in portrait and landscape, and you control everything with taps."
+      "answer": "Yes. Swipe on the board to move the tiles, and the buttons are large enough to tap. It works in portrait and landscape."
     },
     {
-      "question": "Can I move the tiles myself?",
-      "answer": "No, this version is made for watching: the AI makes every move, and you choose its strategy, speed and tile generator."
-    },
-    {
-      "question": "Are the statistics saved?",
-      "answer": "Yes. The highest tile of every finished game, the best score and your chosen settings are remembered in this browser, so the list keeps growing each time you come back."
+      "question": "Is my best score saved?",
+      "answer": "Yes. Your best score and the AI's best score in Watch mode are saved in this browser."
     }
   ],
   "category": "Puzzle",
@@ -51,9 +67,9 @@
     "2048",
     "ai",
     "number puzzle",
-    "simulation",
-    "idle",
-    "strategy"
+    "merge",
+    "hint",
+    "autoplay"
   ],
   "author": "PewPlay",
   "playMode": "SinglePlayer",

@@ -1,92 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>2048 AI</title>
-  <meta name="description" content="Watch a computer AI play 2048 on its own. Pick its strategy, speed and tile generator.">
-  <meta name="theme-color" content="#faf8ef">
-  <link href="style/main.css" rel="stylesheet">
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app ai" id="app" data-sides="2">
-    <header class="head" data-col="1">
-      <h1 class="title">2048 <span class="ai-badge">AI</span></h1>
-      <div class="scores">
-        <div class="score-box"><span class="label">Score</span><div class="score-container value">0</div></div>
-        <div class="score-box"><span class="label">Best</span><div class="best-container value">0</div></div>
+  <main id="app" class="tall">
+    <div id="play" class="play">
+      <div class="stage">
+        <div id="board" class="board" role="grid" aria-label="2048 board">
+          <div id="cells" class="cells" aria-hidden="true"></div>
+          <div id="tiles" class="tiles"></div>
+          <div id="hint-edge" class="hint-edge hidden" aria-hidden="true"></div>
+          <div id="toast" class="toast hidden" role="status"></div>
+        </div>
       </div>
-    </header>
-
-    <div class="ctrl" data-col="1">
-      <button type="button" class="pause-button btn" aria-pressed="false">Pause</button>
-      <button type="button" class="new-game-button btn btn-light">New game</button>
-    </div>
-
-    <div class="stage">
-      <div class="game-container" aria-label="Game board, played by the AI">
-        <div class="game-message" aria-live="polite">
-          <p></p>
-          <div class="lower">
-            <button type="button" class="retry-button btn">Start now</button>
+      <aside class="side">
+        <div class="hud">
+          <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span><span id="gain" class="gain" aria-hidden="true"></span></div>
+          <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl-row">
+            <button id="btn-hint" class="pp-btn ctrl" type="button" aria-label="Hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.2 1.1 2V17h5v-1.2c0-.8.4-1.5 1.1-2A6 6 0 0 0 12 3zM9.5 19h5v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-1z"/></svg>
+              <span id="hint-label">Hint</span>
+            </button>
+            <button id="btn-auto" class="pp-btn ctrl" type="button" aria-pressed="false">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+              <span>Auto-play</span>
+            </button>
           </div>
-          <div class="next-game"></div>
+          <div class="pp-seg" role="group" aria-label="Auto-play speed">
+            <button class="speed-btn" type="button" data-speed="0">Slow</button>
+            <button class="speed-btn" type="button" data-speed="1">Normal</button>
+            <button class="speed-btn" type="button" data-speed="2">Fast</button>
+          </div>
+          <p id="status" class="status">Swipe or use the arrow keys.</p>
         </div>
-
-        <div class="grid-container">
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-          <div class="grid-row"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
-        </div>
-
-        <div class="tile-container"></div>
-        <div class="paused-badge">Paused</div>
-      </div>
+      </aside>
     </div>
 
-    <section class="settings" data-col="2" aria-label="AI settings">
-      <div class="group">
-        <div class="group-label">AI mode</div>
-        <div class="seg seg-4" role="radiogroup" aria-label="AI mode">
-          <label title="Looks ahead and scores each possible move"><input type="radio" name="ai-mode" class="smart-ai-button" value="3" checked><span>Smart</span></label>
-          <label title="Up, Left, Up, Left, and so on"><input type="radio" name="ai-mode" class="algorithm-ai-button" value="2"><span>Algorithm</span></label>
-          <label title="Up, then Left, then Right, then Down"><input type="radio" name="ai-mode" class="priority-ai-button" value="1"><span>Priority</span></label>
-          <label title="Picks a random direction"><input type="radio" name="ai-mode" class="rng-ai-button" value="0"><span>Random</span></label>
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e9eef3"/><rect x="8" y="8" width="17" height="17" rx="4" fill="#bfe9e3"/><rect x="27" y="8" width="17" height="17" rx="4" fill="#4cc3b6"/><rect x="8" y="27" width="17" height="17" rx="4" fill="#147a85"/><rect x="27" y="27" width="17" height="17" rx="4" fill="#6a4af0"/><path d="M35.5 30.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#fff"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">2048 AI</h1>
+            <p class="pp-start-lead">Slide and merge the numbers to reach 2048, with a computer brain at your side.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e9eef3"/><rect x="46" y="8" width="74" height="74" rx="9" fill="#cfd8e2"/><g fill="#f4f7fa"><rect x="51" y="13" width="14" height="14" rx="3"/><rect x="69" y="13" width="14" height="14" rx="3"/><rect x="87" y="13" width="14" height="14" rx="3"/><rect x="105" y="13" width="10" height="14" rx="3"/><rect x="51" y="31" width="14" height="14" rx="3"/><rect x="87" y="31" width="14" height="14" rx="3"/><rect x="51" y="49" width="14" height="14" rx="3"/><rect x="69" y="49" width="14" height="14" rx="3"/><rect x="105" y="49" width="10" height="14" rx="3"/><rect x="69" y="67" width="14" height="10" rx="3"/><rect x="87" y="67" width="14" height="10" rx="3"/><rect x="105" y="67" width="10" height="10" rx="3"/></g><rect x="69" y="31" width="14" height="14" rx="3" fill="#4cc3b6"/><rect x="105" y="31" width="10" height="14" rx="3" fill="#bfe9e3"/><rect x="87" y="49" width="14" height="14" rx="3" fill="#147a85"/><rect x="51" y="67" width="14" height="10" rx="3" fill="#bfe9e3"/><rect x="121" y="24" width="4" height="42" rx="2" fill="#6a4af0"/><path d="M20 45h16m-6-6 6 6-6 6" fill="none" stroke="#161622" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 class="pp-mode-title">Play</h2>
+            <p class="pp-mode-text">Move the tiles yourself. Ask for a hint, or let the AI take over and step back in any time.</p>
+            <button id="btn-play" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e9eef3"/><rect x="43" y="8" width="74" height="74" rx="9" fill="#cfd8e2"/><g fill="#f4f7fa"><rect x="48" y="13" width="14" height="14" rx="3"/><rect x="66" y="13" width="14" height="14" rx="3"/><rect x="48" y="31" width="14" height="14" rx="3"/><rect x="66" y="31" width="14" height="14" rx="3"/><rect x="84" y="31" width="14" height="14" rx="3"/><rect x="48" y="49" width="14" height="14" rx="3"/></g><rect x="84" y="13" width="14" height="14" rx="3" fill="#4cc3b6"/><rect x="102" y="13" width="10" height="14" rx="3" fill="#147a85"/><rect x="102" y="31" width="10" height="14" rx="3" fill="#2f5fb8"/><rect x="66" y="49" width="14" height="14" rx="3" fill="#bfe9e3"/><rect x="84" y="49" width="14" height="14" rx="3" fill="#4cc3b6"/><rect x="102" y="49" width="10" height="14" rx="3" fill="#5a3cc0"/><rect x="48" y="67" width="14" height="10" rx="3" fill="#bfe9e3"/><rect x="66" y="67" width="14" height="10" rx="3" fill="#4cc3b6"/><rect x="84" y="67" width="14" height="10" rx="3" fill="#147a85"/><rect x="102" y="67" width="10" height="10" rx="3" fill="#7a2fb0"/><rect x="122" y="10" width="30" height="16" rx="8" fill="#6a4af0"/><text x="137" y="21.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">AI</text><path d="M12 32h20l-6-6m6 6-6 6" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>
+            <h2 class="pp-mode-title">Watch the AI</h2>
+            <p class="pp-mode-text">The computer plays on its own. Pick a speed and see how far it gets.</p>
+            <div class="pp-seg" role="group" aria-label="AI speed">
+              <button class="speed-btn" type="button" data-speed="0">Slow</button>
+              <button class="speed-btn" type="button" data-speed="1">Normal</button>
+              <button class="speed-btn" type="button" data-speed="2">Fast</button>
+            </div>
+            <button id="btn-watch" class="pp-btn primary" type="button">Watch</button>
+          </article>
         </div>
-      </div>
-      <div class="group">
-        <div class="group-label">Speed</div>
-        <div class="seg seg-3" role="radiogroup" aria-label="Speed">
-          <label><input type="radio" name="ai-speed" class="slow-speed-button" value="2"><span>Slow</span></label>
-          <label><input type="radio" name="ai-speed" class="fast-speed-button" value="1" checked><span>Fast</span></label>
-          <label><input type="radio" name="ai-speed" class="full-speed-button" value="0"><span>Full</span></label>
-        </div>
-      </div>
-      <div class="group">
-        <div class="group-label">New tiles</div>
-        <div class="seg seg-2" role="radiogroup" aria-label="Tile generator">
-          <label title="New tiles appear in random empty cells"><input type="radio" name="ai-tilegen" class="random-tile-button" value="0" checked><span>Random</span></label>
-          <label title="New tiles are placed where they hurt the most"><input type="radio" name="ai-tilegen" class="evil-tile-button" value="1"><span>Evil</span></label>
-        </div>
+        <p id="record" class="pp-start-foot"></p>
       </div>
     </section>
 
-    <section class="stats-panel" data-col="1" aria-label="Highest tile per game">
-      <div class="group-label">Highest tile per game <span class="games-count"></span></div>
-      <div class="stats-container"></div>
-    </section>
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e9eef3"/><rect x="8" y="8" width="17" height="17" rx="4" fill="#bfe9e3"/><rect x="27" y="8" width="17" height="17" rx="4" fill="#4cc3b6"/><rect x="8" y="27" width="17" height="17" rx="4" fill="#147a85"/><rect x="27" y="27" width="17" height="17" rx="4" fill="#6a4af0"/><path d="M35.5 30.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#fff"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">2048 AI</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-third" class="pp-btn" type="button">New game</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <script src="js/layout.js"></script>
-  <script src="js/basic_ai.js"></script>
-  <script src="js/smart_ai.js"></script>
-  <script src="js/ai_input_manager.js"></script>
-  <script src="js/html_actuator.js"></script>
-  <script src="js/grid.js"></script>
-  <script src="js/tile.js"></script>
-  <script src="js/local_storage_manager.js"></script>
-  <script src="js/game_manager.js"></script>
-  <script src="js/application.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
