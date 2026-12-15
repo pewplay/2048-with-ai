@@ -13,7 +13,7 @@
   <main id="app" class="tall">
     <div id="play" class="play">
       <div class="stage">
-        <div id="board" class="board" role="grid" aria-label="2048 board">
+        <div id="board" class="board" aria-hidden="true">
           <div id="cells" class="cells" aria-hidden="true"></div>
           <div id="tiles" class="tiles"></div>
           <div id="hint-edge" class="hint-edge hidden" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
         </div>
       </div>
       <aside class="side">
-        <div class="hud">
+        <div class="hud" aria-hidden="true">
           <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span><span id="gain" class="gain" aria-hidden="true"></span></div>
           <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
         </div>
@@ -42,7 +42,7 @@
             <button class="speed-btn" type="button" data-speed="1">Normal</button>
             <button class="speed-btn" type="button" data-speed="2">Fast</button>
           </div>
-          <p id="status" class="status">Swipe or use the arrow keys.</p>
+          <p id="status" class="status" aria-hidden="true">Swipe or use the arrow keys.</p>
         </div>
       </aside>
     </div>
@@ -89,7 +89,7 @@
     </section>
 
     <div id="overlay" class="pp-overlay hidden">
-      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+      <div class="pp-panel" role="dialog" aria-modal="true" aria-labelledby="ov-name" aria-describedby="ov-text">
         <div class="pp-head">
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e9eef3"/><rect x="8" y="8" width="17" height="17" rx="4" fill="#bfe9e3"/><rect x="27" y="8" width="17" height="17" rx="4" fill="#4cc3b6"/><rect x="8" y="27" width="17" height="17" rx="4" fill="#147a85"/><rect x="27" y="27" width="17" height="17" rx="4" fill="#6a4af0"/><path d="M35.5 30.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#fff"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
@@ -105,6 +105,7 @@
     </div>
   </main>
 
+  <p id="sr-status" class="sr-only" aria-live="polite"></p>
   <script src="game.js"></script>
 </body>
 </html>

@@ -215,6 +215,7 @@ html, body {
 .toast.hidden { display: none; }
 
 #overlay { z-index: 6; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #ov-third.hidden { display: none; }
 
 @media (max-height: 460px) {

@@ -195,6 +195,8 @@
   const overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text');
   const ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary'), ovThird = $('ov-third');
   const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+  const srStatus = $('sr-status');
+  const announce = msg => { srStatus.textContent = ''; requestAnimationFrame(() => { srStatus.textContent = msg; }); };
 
   // ── state ───────────────────────────────────────────────────────────
   let grid = [];                 // grid[r][c] = tile | null
@@ -204,15 +206,21 @@
   let state = 'menu';            // menu | playing | paused | over
   let auto = false;
   let speed = store.get('speed', 1);
-  let soundOn = store.get('sound', true);
+  if ([0, 1, 2].indexOf(speed) < 0) speed = 1;
+  let soundOn = store.get('sound', true) !== false;
+  let soundReady = false;
   let finishers = [];            // pending end-of-animation steps
   let autoTimer = 0, toastTimer = 0, hintFor = -1;
   let ovActions = {};
   let cellSize = 70, gap = 10;
 
+  const cleanRecord = r => ({
+    score: r && isFinite(r.score) && r.score > 0 ? Math.floor(r.score) : 0,
+    tile: r && isFinite(r.tile) && r.tile > 0 ? Math.floor(r.tile) : 0,
+  });
   const records = {
-    play: store.get('best', { score: 0, tile: 0 }),
-    watch: store.get('best-ai', { score: 0, tile: 0 }),
+    play: cleanRecord(store.get('best', null)),
+    watch: cleanRecord(store.get('best-ai', null)),
   };
 
   // ── sound ───────────────────────────────────────────────────────────
@@ -369,7 +377,7 @@
     } else sfx.slide();
     spawn();
     updateScore();
-    return true;
+    return { gained: gained, merged: merges.map(m => m[0].v) };
   }
   function animMs() { return auto ? SPEED_ANIM[speed] : 110; }
 
@@ -395,10 +403,12 @@
       if (mode === 'play') {
         stopAuto();
         state = 'over';
+        announce('You made 2048! Score ' + score + '. Keep going for an even bigger tile.');
         showActions('You made 2048!', 'Score ' + score + '. Keep going for an even bigger tile.', 'Keep going', keepGoing, 'Main menu', openMenu, 'New game', newGame);
         return;
       }
       toast('The AI reached 2048!');
+      announce('The AI reached 2048! Score ' + score + '.');
     }
     if (!canMove()) {
       gameOver();
@@ -406,7 +416,7 @@
     }
     if (auto) scheduleAuto();
   }
-  function keepGoing() { state = 'playing'; hideOverlay(); if (!canMove()) gameOver(); }
+  function keepGoing() { state = 'playing'; hideOverlay(); announce('Keep going. Score ' + score + ', largest tile ' + bigTile() + '.'); if (!canMove()) gameOver(); }
 
   function gameOver() {
     stopAuto();
@@ -415,6 +425,7 @@
     const rec = records[mode];
     const who = mode === 'watch' ? 'The AI scored ' : 'You scored ';
     const text = who + score + ', best tile ' + bigTile() + '.\nBest score: ' + rec.score;
+    announce('Game over. ' + text.replace('\n', ' '));
     showActions('Game over', text, mode === 'watch' ? 'Watch again' : 'Play again', newGame, 'Main menu', openMenu, null, null);
   }
 
@@ -441,6 +452,7 @@
       hintLabel.textContent = ARROWS[r.dir] + ' ' + DIRS[r.dir];
       btnHint.classList.add('on');
       setStatus('The AI suggests <b>' + DIRS[r.dir].toLowerCase() + '</b> ' + ARROWS[r.dir]);
+      announce('Hint: the AI suggests sliding ' + DIRS[r.dir].toLowerCase() + '. Score ' + score + ', largest tile ' + bigTile() + '.');
     });
   }
   function setAuto(on) {
@@ -452,10 +464,12 @@
     if (on) {
       clearHint();
       setStatus('The AI is playing. Make any move to take over.');
+      announce('Auto-play on at ' + SPEEDS[speed].toLowerCase() + ' speed. Make any move to take over.');
       if (state === 'playing') scheduleAuto(0);
     } else {
       brain.cancel();
       setStatus('Swipe or use the arrow keys.');
+      announce('Auto-play off. Score ' + score + ', largest tile ' + bigTile() + '.');
     }
   }
   function stopAuto() { if (auto) setAuto(false); clearTimeout(autoTimer); brain.cancel(); }
@@ -474,18 +488,28 @@
       if (speed < 2 && auto) showDir(r.dir);
     });
   }
-  function setSpeed(s) {
+  function setSpeed(s, tell) {
     speed = s; store.set('speed', s);
     speedBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === s)));
     document.documentElement.style.setProperty('--anim', animMs() + 'ms');
     if (auto && state === 'playing' && !brain.busy()) scheduleAuto();
+    if (tell) announce('Auto-play speed ' + SPEEDS[speed].toLowerCase() + '.');
   }
 
   // player move (keys, swipe)
   function playerMove(dir) {
     if (state !== 'playing') return;
-    if (auto) { stopAuto(); toast('You took over'); }
-    if (slide(dir)) afterMove(false);
+    const wasAuto = auto;
+    const res = slide(dir);
+    if (!res) {
+      announce('No tiles can slide ' + DIRS[dir].toLowerCase() + '.' + (wasAuto ? ' The AI keeps playing.' : ''));
+      return;
+    }
+    if (wasAuto) { stopAuto(); toast('You took over'); }
+    announce((wasAuto ? 'You took over. ' : '') + 'Slid ' + DIRS[dir].toLowerCase() +
+      (res.merged.length ? ', merged ' + res.merged.join(' and ') + ' for ' + res.gained + ' points' : '') +
+      '. Score ' + score + ', largest tile ' + bigTile() + '.');
+    afterMove(false);
   }
 
   function toast(text) {
@@ -547,8 +571,8 @@
     resetBoard();
     state = 'playing';
     hideOverlay();
-    if (mode === 'watch') setAuto(true);
-    else setStatus('Swipe or use the arrow keys.');
+    if (mode === 'watch') { announce('Watch the AI. A new game starts and the computer plays on its own.'); setAuto(true); }
+    else { setStatus('Swipe or use the arrow keys.'); announce('New game. Two tiles on the board. Slide with the arrow keys, W A S D, or a swipe. Press H for a hint.'); }
   }
   function start(m) {
     mode = m;
@@ -567,6 +591,7 @@
     startEl.classList.remove('hidden');
     startEl.scrollTop = 0;
     recordEl.textContent = recordLine();
+    announce('Main menu. Play yourself, or watch the AI.' + (recordLine() ? ' ' + recordLine() + '.' : ''));
   }
   function showActions(title, text, primary, onPrimary, secondary, onSecondary, third, onThird) {
     ovTitle.textContent = title;
@@ -578,6 +603,7 @@
     ovThird.classList.toggle('hidden', !third);
     ovActions = { primary: onPrimary, secondary: onSecondary, third: onThird };
     overlay.classList.remove('hidden');
+    ovPrimary.focus();
   }
   function hideOverlay() { overlay.classList.add('hidden'); startEl.classList.add('hidden'); }
   function pause() {
@@ -586,18 +612,21 @@
     clearTimeout(autoTimer);
     brain.cancel();
     const who = mode === 'watch' ? 'The AI has ' : 'Score ';
+    announce('Paused. Score ' + score + ', largest tile ' + bigTile() + '.');
     showActions('Paused', who + score + (mode === 'watch' ? ' points.' : '') + ' · Best tile ' + bigTile(), 'Resume', resume, 'Main menu', openMenu, 'New game', newGame);
   }
   function resume() {
     if (state !== 'paused') return;
     state = 'playing';
     hideOverlay();
+    announce('Resumed. Score ' + score + ', largest tile ' + bigTile() + '.');
     if (auto) scheduleAuto(200);
   }
   function setSound(on) {
     soundOn = on; store.set('sound', on);
     btnSound.setAttribute('aria-pressed', String(on));
     btnSound.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    if (soundReady) announce(on ? 'Sound on.' : 'Sound off.');
   }
 
   // ── input ───────────────────────────────────────────────────────────
@@ -609,6 +638,7 @@
       if (state === 'playing') pause(); else if (state === 'paused') resume();
       return;
     }
+    if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { setSound(!soundOn); return; }
     if (!startEl.classList.contains('hidden')) return;        // start screen: keys go to its buttons
     if (!overlay.classList.contains('hidden')) {
       if ((e.code === 'Enter' || e.code === 'Space') && !onButton) { e.preventDefault(); ovActions.primary && ovActions.primary(); }
@@ -626,7 +656,7 @@
     } else if (e.code === 'KeyH' && !e.repeat) {
       hint();
     } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
-      setSpeed(Number(e.code.slice(5)) - 1);
+      setSpeed(Number(e.code.slice(5)) - 1, true);
     } else if (e.code === 'KeyN' && !e.repeat && state === 'playing') {
       newGame();
     }
@@ -666,11 +696,40 @@
   press(btnSound, () => setSound(!soundOn));
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  window.addEventListener('blur', pause);
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', layout);
 
+  // deterministic boards for screenshots and headless checks: records are never written
+  const ARRANGE = {
+    1: { score: 1240, moves: 64, cells: [2,4,8,2, 4,16,32,4, 2,8,64,16, 0,4,128,256] },
+    2: { score: 9860, moves: 212, mode: 'watch', cells: [2,4,8,16, 32,64,128,256, 512,256,128,64, 0,8,4,1024] },
+    3: { score: 17420, moves: 301, cells: [1024,1024,4,2, 512,256,128,64, 32,16,8,4, 2,0,4,8] }
+  };
+  window.__2048WithAI = {
+    arrange(n) {
+      const a = ARRANGE[n]; if (!a) return false;
+      stopAuto(); flush(); tilesEl.textContent = '';
+      grid = []; for (let r = 0; r < N; r++) grid.push([null, null, null, null]);
+      mode = a.mode || 'play'; score = a.score; moves = a.moves;
+      wonShown = a.cells.some(v => v >= WIN);
+      a.cells.forEach((v, i) => { if (v) makeTile(Math.floor(i / N), i % N, v, false); });
+      state = 'playing'; hideOverlay(); clearHint(); layout();
+      scoreEl.textContent = score;
+      bestEl.textContent = Math.max(records[mode].score, score);
+      setStatus('Swipe or use the arrow keys.');
+      return true;
+    },
+    state() {
+      const cells = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) cells.push(grid[r][c] ? grid[r][c].v : 0);
+      return { cells: cells, score: score, moves: moves, state: state, mode: mode,
+               auto: auto, speed: speed, soundOn: soundOn, hintFor: hintFor, bigTile: bigTile() };
+    }
+  };
+
   // ── start ───────────────────────────────────────────────────────────
-  setSound(soundOn);
+  setSound(soundOn); soundReady = true;
   setSpeed(speed);
   resetBoard();
   layout();

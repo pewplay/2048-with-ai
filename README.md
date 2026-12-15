@@ -17,6 +17,7 @@ Move all the tiles up, down, left or right. Two tiles with the same number that 
 | Speed buttons / 1 2 3 | Auto-play speed: Slow, Normal, Fast |
 | P / Esc | Pause or resume |
 | N | Start a new game |
+| M | Turn sound on or off |
 
 ## Run it locally
 

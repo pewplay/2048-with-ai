@@ -32,6 +32,10 @@
     {
       "input": "N",
       "action": "Start a new game"
+    },
+    {
+      "input": "M",
+      "action": "Turn sound on or off"
     }
   ],
   "tips": [
