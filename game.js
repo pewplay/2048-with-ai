@@ -2,6 +2,8 @@
 // Slide the tiles, merge equal numbers and reach 2048. A built-in expectimax player can suggest
 // the next move (Hint) or play by itself (Auto-play); you can take over again at any moment.
 // Plain script (no modules): works by opening index.html directly.
+// Zero-bar HUD: mode panel top-left, big scoreboard top-centre, red
+// fullscreen + pause/sound top-right (also in the menu). Swipe anywhere.
 (function () {
   'use strict';
 
@@ -188,9 +190,10 @@
   const $ = id => document.getElementById(id);
   const app = $('app'), boardEl = $('board'), cellsEl = $('cells'), tilesEl = $('tiles');
   const scoreEl = $('score'), bestEl = $('best'), gainEl = $('gain'), statusEl = $('status');
+  const bigTileEl = $('bigtile'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
   const hintEdge = $('hint-edge'), toastEl = $('toast');
   const btnHint = $('btn-hint'), hintLabel = $('hint-label'), btnAuto = $('btn-auto');
-  const btnPause = $('btn-pause'), btnSound = $('btn-sound');
+  const btnPause = $('btn-pause'), btnSound = $('btn-sound'), btnFs = $('btn-fullscreen');
   const startEl = $('start'), recordEl = $('record');
   const overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text');
   const ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary'), ovThird = $('ov-third');
@@ -391,6 +394,21 @@
       store.set(mode === 'play' ? 'best' : 'best-ai', rec);
     }
     bestEl.textContent = rec.score;
+    bigTileEl.textContent = tile;
+  }
+
+  function updateModePanel(forceAuto) {
+    const aiOn = forceAuto !== undefined ? forceAuto : auto;
+    if (mode === 'watch') {
+      hudModeName.textContent = 'Watch the AI';
+      hudModeSub.textContent = aiOn ? 'The computer is playing' : 'The computer plays on its own';
+    } else if (aiOn) {
+      hudModeName.textContent = 'Auto-play';
+      hudModeSub.textContent = 'Move yourself to take over';
+    } else {
+      hudModeName.textContent = 'Play yourself';
+      hudModeSub.textContent = 'Hint and Auto-play at your side';
+    }
   }
 
   // after every move: win / game over / next AI step
@@ -471,6 +489,7 @@
       setStatus('Swipe or use the arrow keys.');
       announce('Auto-play off. Score ' + score + ', largest tile ' + bigTile() + '.');
     }
+    updateModePanel();
   }
   function stopAuto() { if (auto) setAuto(false); clearTimeout(autoTimer); brain.cancel(); }
   function scheduleAuto(delay) {
@@ -530,14 +549,14 @@
     return out;
   }
   function layout() {
+    // riserve per HUD/controlli: devono combaciare con i padding di .stage in style.css
     const W = app.clientWidth, H = app.clientHeight, s = readSafe();
-    const CTRL = 150;                                   // controls under the board (tall layout)
-    const tall = Math.min(W - 32 - s.l - s.r, H - 72 - 16 - 14 - CTRL - s.t - s.b);
-    const wide = Math.min(H - 32 - s.t - s.b, W - 48 - 256 - 28 - s.l - s.r);
-    const isWide = wide > tall;
-    app.classList.toggle('wide', isWide);
-    app.classList.toggle('tall', !isWide);
-    const size = Math.max(200, Math.floor(Math.min(isWide ? wide : tall, 600)));
+    let size;
+    if (W <= 640) size = Math.min(W - 32 - s.l - s.r, H - 302 - s.t - s.b);       // verticale
+    else if (H <= 560) size = Math.min(W - 232 - s.l - s.r, H - 100 - s.t - s.b); // telefono orizzontale
+    else if (W <= 1100) size = Math.min(W - 268 - s.l - s.r, H - 142 - s.t - s.b);
+    else size = Math.min(W - 488 - s.l - s.r, H - 142 - s.t - s.b);               // desktop, due rotaie
+    size = Math.max(200, Math.floor(Math.min(size, 620)));
     gap = Math.max(6, Math.round(size * 0.028));
     cellSize = (size - gap * (N + 1)) / N;
     const root = document.documentElement.style;
@@ -572,7 +591,7 @@
     state = 'playing';
     hideOverlay();
     if (mode === 'watch') { announce('Watch the AI. A new game starts and the computer plays on its own.'); setAuto(true); }
-    else { setStatus('Swipe or use the arrow keys.'); announce('New game. Two tiles on the board. Slide with the arrow keys, W A S D, or a swipe. Press H for a hint.'); }
+    else { setStatus('Swipe or use the arrow keys.'); updateModePanel(); announce('New game. Two tiles on the board. Slide with the arrow keys, W A S D, or a swipe. Press H for a hint.'); }
   }
   function start(m) {
     mode = m;
@@ -634,6 +653,7 @@
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       e.preventDefault();
       if (state === 'playing') pause(); else if (state === 'paused') resume();
       return;
@@ -662,14 +682,12 @@
     }
   });
 
-  // swipe anywhere on the game (not on buttons)
+  // swipe anywhere on the game (not on buttons, menu or panels)
   let swipe = null;
-  const playEl = $('play');
-  playEl.addEventListener('pointerdown', e => {
+  app.addEventListener('pointerdown', e => {
     audio();
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, .pp-overlay, .pp-start')) return;
     swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    try { playEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
   function endSwipe(e) {
     if (!swipe || swipe.id !== e.pointerId) return;
@@ -679,9 +697,9 @@
     if (ad < 24) return;
     if (Math.abs(dx) > Math.abs(dy)) playerMove(dx > 0 ? 1 : 3); else playerMove(dy > 0 ? 2 : 0);
   }
-  playEl.addEventListener('pointerup', endSwipe);
-  playEl.addEventListener('pointercancel', () => { swipe = null; });
-  playEl.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('pointerup', endSwipe);
+  window.addEventListener('pointercancel', () => { swipe = null; });
+  app.addEventListener('contextmenu', e => e.preventDefault());
 
   function press(btn, fn) { btn.addEventListener('click', e => { audio(); sfx.click(); btn.blur(); fn(e); }); }
   speedBtns.forEach(b => press(b, () => setSpeed(Number(b.dataset.speed))));
@@ -694,6 +712,31 @@
   press(ovThird, () => ovActions.third && ovActions.third());
   press(btnPause, () => { if (state === 'playing') pause(); else if (state === 'paused') resume(); });
   press(btnSound, () => setSound(!soundOn));
+
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  press(btnFs, () => {
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('blur', pause);
@@ -717,7 +760,16 @@
       state = 'playing'; hideOverlay(); clearHint(); layout();
       scoreEl.textContent = score;
       bestEl.textContent = Math.max(records[mode].score, score);
-      setStatus('Swipe or use the arrow keys.');
+      bigTileEl.textContent = bigTile();
+      if (mode === 'watch') {
+        btnAuto.setAttribute('aria-pressed', 'true'); btnHint.disabled = true;
+        setStatus('The AI is playing. Make any move to take over.');
+        updateModePanel(true);
+      } else {
+        btnAuto.setAttribute('aria-pressed', 'false'); btnHint.disabled = false;
+        setStatus('Swipe or use the arrow keys.');
+        updateModePanel(false);
+      }
       return true;
     },
     state() {

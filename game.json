@@ -1,16 +1,16 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 AI",
-  "description": "Slide and merge tiles to reach 2048, ask a built-in AI for the best move or watch it play on its own. Free in your browser.",
-  "about": "2048 AI is the classic sliding number puzzle with a computer brain built in. Swipe or use the arrow keys to push every tile on the 4×4 board in one direction: two tiles with the same number merge into one with their sum, and a new 2 or 4 appears after each move. Reach the 2048 tile to win, then keep going for 4096 and beyond.\n\nStuck? Press Hint and the AI looks several moves ahead, weighs every possible new tile and marks the side of the board it would slide toward. Turn on Auto-play to let it take over at Slow, Normal or Fast speed, and make any move yourself to grab the controls back whenever you like.\n\nIn Watch the AI mode the computer plays a whole game by itself, so you can see how it keeps its biggest tiles together and how far it gets. Your best score and the AI's best score are saved separately in your browser.",
-  "howToPlay": "Move all the tiles up, down, left or right. Two tiles with the same number that touch while sliding merge into one, and their sum is added to your score. After each move a new 2 or 4 appears. Make a 2048 tile to win; the game ends when the board is full and nothing can merge. Hint shows the move the AI suggests, and Auto-play lets the AI play until you move again.",
+  "description": "Slide and merge tiles to reach the golden 2048, ask a built-in AI for the best move or watch it play on its own. Free in your browser, with fullscreen.",
+  "about": "2048 AI is the classic sliding number puzzle with a computer brain built in. Swipe anywhere or use the arrow keys to push every tile on the 4×4 board in one direction: two tiles with the same number merge into one with their sum, and a new 2 or 4 appears after each move. Reach the golden 2048 tile to win, then keep going for 4096 and beyond.\n\nStuck? Press Hint and the AI looks several moves ahead, weighs every possible new tile and marks the side of the board it would slide toward with a coral bar. Turn on Auto-play to let it take over at Slow, Normal or Fast speed, and make any move yourself to grab the controls back whenever you like.\n\nIn Watch the AI mode the computer plays a whole game by itself, so you can see how it keeps its biggest tiles together and how far it gets. Score, best and your largest tile sit in a big scoreboard at the top, Hint and Auto-play are at the side, and the red button top-right switches to fullscreen. Your best score and the AI's best score are saved separately in your browser.",
+  "howToPlay": "Move all the tiles up, down, left or right by swiping anywhere or with the arrow keys. Two tiles with the same number that touch while sliding merge into one, and their sum is added to your score. After each move a new 2 or 4 appears. Make a 2048 tile to win; the game ends when the board is full and nothing can merge. Hint shows the move the AI suggests with a coral bar, and Auto-play lets the AI play until you move again. The red button top-right is fullscreen.",
   "controls": [
     {
       "input": "Arrow keys / W A S D",
       "action": "Slide the tiles"
     },
     {
-      "input": "Swipe",
+      "input": "Swipe anywhere",
       "action": "Slide the tiles on touch screens"
     },
     {
@@ -27,7 +27,7 @@
     },
     {
       "input": "P / Esc",
-      "action": "Pause or resume"
+      "action": "Pause or resume (in fullscreen, Esc leaves fullscreen first)"
     },
     {
       "input": "N",
@@ -36,6 +36,10 @@
     {
       "input": "M",
       "action": "Turn sound on or off"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Fullscreen on or off"
     }
   ],
   "tips": [
@@ -59,7 +63,7 @@
     },
     {
       "question": "Does it work on phones and tablets?",
-      "answer": "Yes. Swipe on the board to move the tiles, and the buttons are large enough to tap. It works in portrait and landscape."
+      "answer": "Yes. Swipe anywhere to move the tiles, and Hint, Auto-play and the speed buttons stay under the board in portrait. It works in portrait and landscape."
     },
     {
       "question": "Is my best score saved?",
