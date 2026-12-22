@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 AI",
-  "description": "Slide and merge tiles to reach the golden 2048, ask a built-in AI for the best move or watch it play on its own. Free in your browser, with fullscreen.",
-  "about": "2048 AI is the classic sliding number puzzle with a computer brain built in. Swipe anywhere or use the arrow keys to push every tile on the 4×4 board in one direction: two tiles with the same number merge into one with their sum, and a new 2 or 4 appears after each move. Reach the golden 2048 tile to win, then keep going for 4096 and beyond.\n\nStuck? Press Hint and the AI looks several moves ahead, weighs every possible new tile and marks the side of the board it would slide toward with a coral bar. Turn on Auto-play to let it take over at Slow, Normal or Fast speed, and make any move yourself to grab the controls back whenever you like.\n\nIn Watch the AI mode the computer plays a whole game by itself, so you can see how it keeps its biggest tiles together and how far it gets. Score, best and your largest tile sit in a big scoreboard at the top, Hint and Auto-play are at the side, and the red button top-right switches to fullscreen. Your best score and the AI's best score are saved separately in your browser.",
-  "howToPlay": "Move all the tiles up, down, left or right by swiping anywhere or with the arrow keys. Two tiles with the same number that touch while sliding merge into one, and their sum is added to your score. After each move a new 2 or 4 appears. Make a 2048 tile to win; the game ends when the board is full and nothing can merge. Hint shows the move the AI suggests with a coral bar, and Auto-play lets the AI play until you move again. The red button top-right is fullscreen.",
+  "seoTitle": "2048 AI: Free 2048 Solver with Hints and Auto-Play",
+  "description": "2048 AI is a free browser puzzle: merge tiles to reach 2048, ask the built-in AI for a hint, or watch the computer solve a game on its own.",
+  "about": "2048 AI is the classic sliding number puzzle with a computer brain built in. Swipe anywhere or use the arrow keys to push every tile on the 4×4 board in one direction: two tiles with the same number merge into one with their sum, and a new 2 or 4 appears after each move. Reach the golden 2048 tile to win, then keep going for 4096 and beyond.\n\nStuck? Press Hint and the AI looks several moves ahead, weighs every possible new tile and marks the side of the board it would slide toward with a coral bar. Turn on Auto-play to let it take over at Slow, Normal or Fast speed, and make any move yourself to grab the controls back whenever you like.\n\nIn Watch the AI mode the computer plays a whole game by itself, so you can see how it keeps its biggest tiles together and how far it gets. Score, best and your largest tile sit in a big scoreboard at the top, and Hint and Auto-play are at the side. Your best score and the AI's best score are saved separately in your browser.",
+  "howToPlay": "In 2048 AI your goal is to build a 2048 tile on a 4×4 board. Swipe anywhere or use the arrow keys to slide every tile up, down, left or right. When two tiles with the same number touch while sliding, they merge into one and their sum is added to your score. A new 2 or 4 appears after each move.\n\nYou win by making the 2048 tile, and you can keep going for 4096 and beyond. The game ends when the board is full and nothing can merge. Press Hint to see the move the AI suggests, marked with a coral bar. Auto-play lets the AI play at Slow, Normal or Fast speed until you make a move yourself. In Watch the AI mode, the computer plays a whole game on its own.",
   "controls": [
     {
       "input": "Arrow keys / W A S D",
@@ -49,6 +50,10 @@
     "Watch the AI at Slow speed to learn how it keeps empty space and builds chains."
   ],
   "faq": [
+    {
+      "question": "How do you win at 2048 AI?",
+      "answer": "Merge matching tiles until you create the 2048 tile. Keeping your largest tile in one corner helps, and after winning you can carry on towards 4096 and higher."
+    },
     {
       "question": "Is 2048 AI free to play?",
       "answer": "Yes. It is completely free and runs in your browser with no download or account."
